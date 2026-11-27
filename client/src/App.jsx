@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import io from "socket.io-client";
 import correctAnswerSound from "./family-feud sfx/correct answer.mp3";
-import wrongAnswerSound from "./family-feud sfx/wrong answer.mp3";
+import wrongAnswerSound from "./family-feud sfx/wrong answer trimmed.mp3";
 import fastMoneyMusic from "./family-feud sfx/Fastmoney Music.mp3";
 import mainGameMusic from "./family-feud sfx/Main Game.mp3";
 import themeMusic from "./family-feud sfx/Thememusic.mp3";
@@ -421,11 +421,7 @@ export default function App() {
                       </button>
                       <label className="host-field host-fast-money-points">
                         Points
-                        <input
-                          type="number"
-                          value={answer.points}
-                          readOnly
-                        />
+                        <input type="number" value={answer.points} readOnly />
                       </label>
                       <button
                         type="button"
@@ -705,37 +701,37 @@ export default function App() {
 
     return (
       <div className="board-container fast-money-board">
-        <h1 className="fast-money-title">FAST MONEY</h1>
-        <div
-          className={`fast-money-countdown ${
-            gameState.fastMoney.remaining <= 5 ? "is-urgent" : ""
-          }`}
-        >
-          {gameState.fastMoney.remaining}
-        </div>
-        <div
-          className="top-score-box fast-money-total-score"
-          aria-label={`Total points: ${fastMoneyTotal}`}
-        >
-          {fastMoneyTotal}
-        </div>
-        <div className="answers-grid fast-money-answer-grid">
-          {gameState.fastMoney.answers.flatMap((answers, participant) =>
-            answers.map((answer, idx) => (
-              <div
-                className="answer-card fast-money-survey-card"
-                key={`${participant}-${idx}`}
-              >
-                <span className="answer-card-text">
-                  {answer.answerRevealed ? answer.text : ""}
-                </span>
-                <span className="answer-card-points">
-                  {answer.pointsRevealed ? answer.points : ""}
-                </span>
-              </div>
-            )),
-          )}
-        </div>
+          <h1 className="fast-money-title">FAST MONEY</h1>
+          <div
+            className={`fast-money-countdown ${
+              gameState.fastMoney.remaining <= 5 ? "is-urgent" : ""
+            }`}
+          >
+            {gameState.fastMoney.remaining}
+          </div>
+          <div
+            className="top-score-box fast-money-total-score"
+            aria-label={`Total points: ${fastMoneyTotal}`}
+          >
+            {fastMoneyTotal}
+          </div>
+          <div className="answers-grid fast-money-answer-grid">
+            {gameState.fastMoney.answers.flatMap((answers, participant) =>
+              answers.map((answer, idx) => (
+                <div
+                  className="answer-card fast-money-survey-card"
+                  key={`${participant}-${idx}`}
+                >
+                  <span className="answer-card-text">
+                    {answer.answerRevealed ? answer.text : ""}
+                  </span>
+                  <span className="answer-card-points">
+                    {answer.pointsRevealed ? answer.points : ""}
+                  </span>
+                </div>
+              )),
+            )}
+          </div>
       </div>
     );
   }
@@ -745,21 +741,23 @@ export default function App() {
     return (
       <div className="intro-screen">
         <div className="intro-oval">
-          <img className="intro-logo" src={jortizLogo} alt="Jortiz Dialysis Corporation" />
-          <div className="title-text">
-            Family Feud
-          </div>
+          <img
+            className="intro-logo"
+            src={jortizLogo}
+            alt="Jortiz Dialysis Corporation"
+          />
+          <div className="title-text">Family Feud</div>
         </div>
       </div>
     );
   }
 
   // --- BIG BOARD DISPLAY VIEW ---
-  // Keep the board at ten slots, even when a question has fewer answers.
-  const displaySlots = [...gameState.answers];
-  while (displaySlots.length < 10) {
-    displaySlots.push({ text: "", points: "", revealed: false, empty: true });
-  }
+  const displaySlotCount = Math.max(8, gameState.answers.length);
+  const displaySlots = Array.from(
+    { length: displaySlotCount },
+    (_, idx) => gameState.answers[idx] ?? null,
+  );
 
   return (
     <div className="board-container">
@@ -769,15 +767,28 @@ export default function App() {
           <div className="top-score-box">{gameState.currentScore}</div>
 
           {/* 2-Column Answer Cards Grid */}
-          <div className="answers-grid">
+          <div
+            className={`answers-grid ${
+              displaySlotCount > 8 ? "answers-grid-expanded" : ""
+            }`}
+          >
             {displaySlots.map((ans, idx) => (
-              <div key={idx} className="answer-card">
-                <span className="answer-card-text">
-                  {ans.revealed ? ans.text : ""}
-                </span>
-                <span className="answer-card-points">
-                  {ans.revealed ? ans.points : ""}
-                </span>
+              <div
+                key={idx}
+                className={`answer-card ${
+                  ans?.revealed ? "" : "answer-card-hidden"
+                }`}
+              >
+                {ans?.revealed ? (
+                  <>
+                    <span className="answer-card-text">{ans.text}</span>
+                    <span className="answer-card-points">{ans.points}</span>
+                  </>
+                ) : (
+                  <span className="answer-card-text answer-card-number">
+                    {ans ? idx + 1 : ""}
+                  </span>
+                )}
               </div>
             ))}
           </div>
@@ -785,7 +796,13 @@ export default function App() {
       </div>
 
       {gameState.strikesVisible && gameState.strikes > 0 && (
-        <div className="strikes-overlay">{"❌ ".repeat(gameState.strikes)}</div>
+        <div className="strikes-overlay">
+          {Array.from({ length: gameState.strikes }, (_, idx) => (
+            <span className="strike-icon" key={idx}>
+              <span className="strike-symbol">❌</span>
+            </span>
+          ))}
+        </div>
       )}
     </div>
   );

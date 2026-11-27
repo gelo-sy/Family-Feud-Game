@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Impact&family=Oswald:wght@700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Coiny&family=Oswald:wght@700&display=swap");
 
 body {
   margin: 0;
@@ -12,7 +12,14 @@ body {
 .intro-screen {
   height: 100vh;
   width: 100vw;
-  background: radial-gradient(circle, #0e287e 0%, #030a2f 100%);
+  background-color: #030a2f;
+  background-image:
+    radial-gradient(circle, rgba(133, 180, 255, 0.08) 0.7px, transparent 1px),
+    radial-gradient(circle, #0e287e 0%, #030a2f 100%);
+  background-size:
+    8px 8px,
+    100% 100%;
+  background-repeat: repeat, no-repeat;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -21,15 +28,17 @@ body {
 }
 
 .intro-oval {
-  background: radial-gradient(circle, #1a42b8 0%, #091e66 100%);
-  border: 12px solid #233b8a;
-  border-radius: 50% / 40%;
+  background:
+    radial-gradient(circle, #091e66 0%, #0c2563 100%) padding-box,
+    radial-gradient(ellipse, #ff8a8a 0%, #d40000 75%, #620000 100%) border-box;
+  border: 12px solid transparent;
+  border-radius: 50%;
   box-sizing: border-box;
-  width: min(760px, calc(100vw - 32px));
-  padding: clamp(32px, 6vw, 60px) clamp(24px, 10vw, 100px);
+  width: min(640px, calc(100vw - 32px));
+  padding: clamp(28px, 5vw, 48px) clamp(20px, 8vw, 72px);
   box-shadow:
     0 0 50px rgba(0, 0, 0, 0.8),
-    inset 0 0 30px rgba(255, 255, 255, 0.2);
+    inset 0 0 30px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
   gap: clamp(24px, 4vw, 40px);
@@ -44,7 +53,7 @@ body {
 }
 
 .title-text {
-  font-family: "Impact", sans-serif;
+  font-family: "Coiny", sans-serif;
   font-size: clamp(1.5rem, 18vw, 6rem);
   line-height: 0.9;
   text-align: center;
@@ -61,20 +70,69 @@ body {
 .board-container {
   height: 100vh;
   width: 100vw;
-  background: radial-gradient(circle, #081a4a 0%, #01030d 100%);
+  background-color: #010720;
+  background-image:
+    radial-gradient(circle, rgba(133, 180, 255, 0.08) 0.7px, transparent 1px),
+    radial-gradient(
+      ellipse at 25% 30%,
+      rgba(29, 78, 216, 0.38),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 78% 72%,
+      rgba(37, 99, 235, 0.3),
+      transparent 46%
+    ),
+    linear-gradient(135deg, #01061d 0%, #061a4a 48%, #010b28 100%);
+  background-size:
+    8px 8px,
+    160% 160%,
+    160% 160%,
+    100% 100%;
+  background-position:
+    0 0,
+    0% 50%,
+    100% 50%,
+    center;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   position: relative;
   overflow: hidden;
+  animation: board-blue-gradient 24s ease-in-out infinite alternate;
+}
+
+@keyframes board-blue-gradient {
+  from {
+    background-position:
+      0 0,
+      0% 50%,
+      100% 50%,
+      center;
+  }
+
+  to {
+    background-position:
+      0 0,
+      100% 50%,
+      0% 50%,
+      center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-container {
+    animation: none;
+  }
 }
 
 /* The Big Outer Gold/Yellow Stage Arch */
 .stage-arch {
   background: linear-gradient(180deg, #ffe100 0%, #cc8800 50%, #885500 100%);
   padding: 22px;
-  border-radius: 260px 260px 25px 25px;
+  border-radius: 50%;
   box-shadow:
     0 0 60px rgba(255, 204, 0, 0.4),
     inset 0 0 20px rgba(255, 255, 255, 0.6);
@@ -87,8 +145,8 @@ body {
 .stage-inner {
   background: radial-gradient(circle, #0c2563 0%, #030c24 100%);
   border: 6px solid #ffe680;
-  border-radius: 240px 240px 15px 15px;
-  padding: 35px 50px;
+  border-radius: 50%;
+  padding: 90px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -119,11 +177,11 @@ body {
 .answers-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(5, 40px);
+  grid-template-rows: repeat(4, 48px);
   grid-auto-flow: column;
   gap: 7px 12px;
   box-sizing: border-box;
-  width: min(900px, calc(100vw - 40px));
+  width: min(680px, calc(100vw - 40px));
   background: linear-gradient(180deg, #123fd1 0%, #05135a 100%);
   padding: 10px;
   border: 3px solid #1648ff;
@@ -133,10 +191,14 @@ body {
     inset 0 0 14px rgba(0, 0, 0, 0.5);
 }
 
+.answers-grid-expanded {
+  grid-template-rows: repeat(5, 48px);
+}
+
 /* Individual Answer Flip Cards */
 .answer-card {
   min-width: 0;
-  min-height: 40px;
+  min-height: 48px;
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 42px;
@@ -145,6 +207,10 @@ body {
   font-family: "Oswald", sans-serif;
   font-size: clamp(1rem, 2vw, 1.5rem);
   font-weight: bold;
+}
+
+.answer-card-hidden {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .answer-card-text {
@@ -160,6 +226,10 @@ body {
   overflow-wrap: anywhere;
 }
 
+.answer-card-number {
+  justify-content: center;
+}
+
 .answer-card-points {
   display: flex;
   align-items: center;
@@ -173,13 +243,39 @@ body {
 /* Strikes Overlay */
 .strikes-overlay {
   position: absolute;
-  bottom: 30px;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
   font-size: 6rem;
   color: #ff2200;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: center;
   text-shadow:
     0 0 25px #000,
     0 0 10px #ff0000;
   font-family: "Impact", sans-serif;
+}
+
+.strike-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 14px;
+  border: 10px solid #ff2200;
+  border-radius: 12px;
+  background: transparent;
+}
+
+.strike-symbol {
+  display: block;
+  transform: translateY(-5px);
 }
 
 .host-question-form {
@@ -393,10 +489,10 @@ body {
 }
 
 .fast-money-board {
-  gap: 18px;
-  padding: 30px;
+  gap: 16px;
+  padding: 24px;
   box-sizing: border-box;
-  justify-content: flex-start;
+  justify-content: center;
   overflow-y: auto;
 }
 
@@ -404,7 +500,7 @@ body {
   margin: 0;
   color: #ffe066;
   font-family: "Impact", sans-serif;
-  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
   text-align: center;
   text-shadow: 3px 4px 0 #310d00;
 }
@@ -412,7 +508,7 @@ body {
 .fast-money-countdown {
   color: #fff;
   font-family: "Impact", sans-serif;
-  font-size: clamp(4rem, 10vw, 7rem);
+  font-size: clamp(3.5rem, 8vw, 6rem);
   line-height: 1;
   text-shadow: 0 0 20px #00d2ff;
 }
@@ -424,12 +520,14 @@ body {
 
 .fast-money-total-score {
   margin: 0;
+  padding: 7px 48px;
+  font-size: 3.5rem;
 }
 
 .fast-money-answer-grid {
-  width: min(900px, calc(100vw - 40px));
+  width: min(680px, calc(100vw - 40px));
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(5, 62px);
+  grid-template-rows: repeat(5, 58px);
   grid-auto-flow: column;
 }
 
@@ -444,14 +542,12 @@ body {
 }
 
 .fast-money-survey-card {
-  grid-template-rows: minmax(0, 1fr) 42px;
-  min-height: 62px;
+  min-height: 58px;
 }
 
 .fast-money-survey-card .answer-card-text,
 .fast-money-survey-card .answer-card-points {
-  grid-row: 2;
-  min-height: 36px;
+  min-height: 34px;
 }
 
 .fast-money-survey-card .answer-card-text {
@@ -501,19 +597,18 @@ body {
 
   .fast-money-answer-grid {
     width: calc(100vw - 48px);
-    grid-template-rows: repeat(5, 62px);
+    grid-template-rows: repeat(5, 52px);
     gap: 6px;
     padding: 7px;
   }
 
   .fast-money-survey-card {
-    grid-template-rows: minmax(0, 1fr) 34px;
-    min-height: 62px;
+    min-height: 52px;
   }
 
   .fast-money-survey-card .answer-card-text,
   .fast-money-survey-card .answer-card-points {
-    min-height: 30px;
+    min-height: 28px;
   }
 
   .stage-arch {
@@ -529,9 +624,13 @@ body {
 
   .answers-grid {
     width: calc(100vw - 48px);
-    grid-template-rows: repeat(5, 34px);
+    grid-template-rows: repeat(4, 34px);
     gap: 6px;
     padding: 7px;
+  }
+
+  .answers-grid-expanded {
+    grid-template-rows: repeat(5, 34px);
   }
 
   .answer-card {
