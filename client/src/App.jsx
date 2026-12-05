@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import io from "socket.io-client";
 import correctAnswerSound from "./family-feud sfx/correct answer.mp3";
+import duplicateAnswerSound from "./family-feud sfx/duplicate-answer.mp3";
+import revealAnswerSound from "./family-feud sfx/reveal-answer.mp3";
 import wrongAnswerSound from "./family-feud sfx/wrong answer trimmed.mp3";
 import fastMoneyMusic from "./family-feud sfx/Fastmoney Music.mp3";
 import mainGameMusic from "./family-feud sfx/Main Game.mp3";
@@ -12,6 +14,8 @@ const SOCKET_SERVER_URL = "http://localhost:3001";
 const socket = io(SOCKET_SERVER_URL);
 const answerSounds = {
   correct: correctAnswerSound,
+  duplicate: duplicateAnswerSound,
+  reveal: revealAnswerSound,
   wrong: wrongAnswerSound,
 };
 
@@ -26,6 +30,7 @@ export default function App() {
   const [gameState, setGameState] = useState(null);
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const musicRef = useRef(null);
+  const soundAudioContextRef = useRef(null);
   const gameStateRef = useRef(gameState);
   const [questionDraft, setQuestionDraft] = useState({
     question: "",
@@ -55,6 +60,13 @@ export default function App() {
 
     const unlockAudio = () => {
       setAudioUnlocked(true);
+      if (!soundAudioContextRef.current && window.AudioContext) {
+        soundAudioContextRef.current = new window.AudioContext();
+      }
+      soundAudioContextRef.current?.resume().catch((error) => {
+        console.warn("Unable to enable answer sound playback:", error);
+      });
+
       const state = gameStateRef.current;
       const track = state?.playerAudioEnabled
         ? getBackgroundTrack(state)
@@ -78,6 +90,8 @@ export default function App() {
       window.removeEventListener("keydown", unlockAudio);
       music.pause();
       musicRef.current = null;
+      soundAudioContextRef.current?.close();
+      soundAudioContextRef.current = null;
     };
   }, [view]);
 
@@ -123,6 +137,31 @@ export default function App() {
 
       const source = answerSounds[sound];
       if (!source) return;
+
+      if (sound === "reveal" && soundAudioContextRef.current) {
+        const audioContext = soundAudioContextRef.current;
+        fetch(source)
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`Audio request failed: ${response.status}`);
+            }
+            return response.arrayBuffer();
+          })
+          .then((audioData) => audioContext.decodeAudioData(audioData))
+          .then((audioBuffer) => {
+            const soundSource = audioContext.createBufferSource();
+            const gain = audioContext.createGain();
+            soundSource.buffer = audioBuffer;
+            gain.gain.value = 20;
+            soundSource.connect(gain);
+            gain.connect(audioContext.destination);
+            soundSource.start();
+          })
+          .catch((error) => {
+            console.warn(`Unable to play ${sound} answer sound:`, error);
+          });
+        return;
+      }
 
       new Audio(source).play().catch((error) => {
         console.warn(`Unable to play ${sound} answer sound:`, error);
@@ -308,6 +347,15 @@ export default function App() {
                     ? "Start New Round"
                     : "Start Fast Money Timers"}
               </button>
+              <button
+                type="button"
+                className="host-fast-money-board-toggle"
+                onClick={() => socket.emit("toggle-fast-money-board")}
+              >
+                {gameState.fastMoney.boardVisible
+                    ? "Show Timer Only"
+                    : "Show Scoreboard & Answers"}
+              </button>
               {gameState.fastMoney.visible && (
                 <button
                   type="button"
@@ -317,6 +365,13 @@ export default function App() {
                   End Round
                 </button>
               )}
+              <button
+                type="button"
+                className="host-fast-money-duplicate"
+                onClick={() => socket.emit("trigger-duplicate-answer")}
+              >
+                Duplicate Answer
+              </button>
             </div>
             <div className="host-fast-money-answers">
               {gameState.fastMoney.answers.map((answers, participant) => (
@@ -627,30 +682,53 @@ export default function App() {
               </button>
             </div>
             {gameState.answers.map((ans, idx) => (
-              <button
+              <div
                 key={idx}
-                onClick={() =>
-                  socket.emit(
-                    ans.revealed ? "hide-answer" : "reveal-answer",
-                    idx,
-                  )
-                }
-                style={{
-                  display: "block",
-                  width: "100%",
-                  padding: "14px",
-                  margin: "8px 0",
-                  background: ans.revealed ? "#6c757d" : "#007bff",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: "8px",
-                  fontSize: "16px",
-                  fontWeight: "bold",
-                }}
+                style={{ display: "flex", gap: "8px", alignItems: "stretch" }}
               >
-                {ans.revealed ? "Hide" : "Reveal"} {idx + 1}. {ans.text} (
-                {ans.points} pts) {ans.revealed ? "✅" : ""}
-              </button>
+                <button
+                  onClick={() =>
+                    socket.emit(
+                      ans.revealed ? "hide-answer" : "reveal-answer",
+                      idx,
+                    )
+                  }
+                  style={{
+                    display: "block",
+                    flex: 1,
+                    minWidth: 0,
+                    padding: "14px",
+                    margin: "8px 0",
+                    background: ans.revealed ? "#6c757d" : "#007bff",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "8px",
+                    fontSize: "16px",
+                    fontWeight: "bold",
+                  }}
+                >
+                  {ans.revealed ? "Hide" : "Reveal"} {idx + 1}. {ans.text} (
+                  {ans.points} pts) {ans.revealed ? "✅" : ""}
+                </button>
+                <button
+                  type="button"
+                  disabled={ans.revealed}
+                  onClick={() => socket.emit("reveal-answer-only", idx)}
+                  style={{
+                    padding: "12px",
+                    margin: "8px 0",
+                    background: ans.revealed ? "#6c757d" : "#28a745",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "8px",
+                    fontWeight: "bold",
+                    whiteSpace: "nowrap",
+                    opacity: ans.revealed ? 0.6 : 1,
+                  }}
+                >
+                  Reveal Only
+                </button>
+              </div>
             ))}
 
             <hr style={{ borderColor: "#333", margin: "20px 0" }} />
@@ -700,38 +778,48 @@ export default function App() {
       );
 
     return (
-      <div className="board-container fast-money-board">
+      <div
+        className={`board-container fast-money-board ${
+          gameState.fastMoney.boardVisible ? "" : "fast-money-timer-only"
+        }`}
+      >
           <h1 className="fast-money-title">FAST MONEY</h1>
-          <div
-            className={`fast-money-countdown ${
-              gameState.fastMoney.remaining <= 5 ? "is-urgent" : ""
-            }`}
-          >
-            {gameState.fastMoney.remaining}
-          </div>
-          <div
-            className="top-score-box fast-money-total-score"
-            aria-label={`Total points: ${fastMoneyTotal}`}
-          >
-            {fastMoneyTotal}
-          </div>
-          <div className="answers-grid fast-money-answer-grid">
-            {gameState.fastMoney.answers.flatMap((answers, participant) =>
-              answers.map((answer, idx) => (
-                <div
-                  className="answer-card fast-money-survey-card"
-                  key={`${participant}-${idx}`}
-                >
-                  <span className="answer-card-text">
-                    {answer.answerRevealed ? answer.text : ""}
-                  </span>
-                  <span className="answer-card-points">
-                    {answer.pointsRevealed ? answer.points : ""}
-                  </span>
-                </div>
-              )),
-            )}
-          </div>
+          {gameState.fastMoney.boardVisible ? (
+            <>
+              <div
+                className="top-score-box fast-money-total-score"
+                aria-label={`Total points: ${fastMoneyTotal}`}
+              >
+                {fastMoneyTotal}
+              </div>
+              <div className="answers-grid fast-money-answer-grid">
+                {gameState.fastMoney.answers.flatMap((answers, participant) =>
+                  answers.map((answer, idx) => (
+                    <div
+                      className="answer-card fast-money-survey-card"
+                      key={`${participant}-${idx}`}
+                    >
+                      <span className="answer-card-text">
+                        {answer.answerRevealed ? answer.text : ""}
+                      </span>
+                      <span className="answer-card-points">
+                        {answer.pointsRevealed ? answer.points : ""}
+                      </span>
+                    </div>
+                  )),
+                )}
+              </div>
+            </>
+          ) : (
+            <div
+              className={`fast-money-countdown ${
+                gameState.fastMoney.remaining <= 5 ? "is-urgent" : ""
+              }`}
+              aria-label={`${gameState.fastMoney.remaining} seconds remaining`}
+            >
+              {gameState.fastMoney.remaining}
+            </div>
+          )}
       </div>
     );
   }

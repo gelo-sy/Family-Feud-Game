@@ -222,6 +222,7 @@ let gameState = {
   answers: initialQuestion.answers.map((answer) => ({
     ...answer,
     revealed: false,
+    pointsAwarded: false,
   })),
   currentScore: 0,
   team1Score: 0,
@@ -232,6 +233,7 @@ let gameState = {
   fastMoney: {
     active: false,
     visible: false,
+    boardVisible: false,
     awaitingSecondParticipant: false,
     currentParticipant: 0,
     remaining: 20,
@@ -265,10 +267,12 @@ io.on("connection", (socket) => {
     if (!["intro", "board", "fast-money"].includes(screenName)) return;
     if (screenName === "fast-money") {
       gameState.fastMoney.visible = true;
+      gameState.fastMoney.boardVisible = false;
     } else {
       stopFastMoneyTimer();
       gameState.fastMoney.active = false;
       gameState.fastMoney.visible = false;
+      gameState.fastMoney.boardVisible = false;
       gameState.fastMoney.awaitingSecondParticipant = false;
     }
     gameState.screenState = screenName;
@@ -281,11 +285,16 @@ io.on("connection", (socket) => {
     io.emit("update-game", gameState);
   });
 
+  socket.on("trigger-duplicate-answer", () => {
+    io.emit("play-sound", "duplicate");
+  });
+
   socket.on("start-fast-money", () => {
     stopFastMoneyTimer();
     gameState.fastMoney = {
       active: true,
       visible: true,
+      boardVisible: false,
       awaitingSecondParticipant: false,
       currentParticipant: 0,
       remaining: 20,
@@ -308,6 +317,12 @@ io.on("connection", (socket) => {
     gameState.fastMoney.remaining = 25;
     io.emit("update-game", gameState);
     runFastMoneyTimer();
+  });
+
+  socket.on("toggle-fast-money-board", () => {
+    if (gameState.screenState !== "fast-money") return;
+    gameState.fastMoney.boardVisible = !gameState.fastMoney.boardVisible;
+    io.emit("update-game", gameState);
   });
 
   socket.on(
@@ -396,6 +411,9 @@ io.on("connection", (socket) => {
       const answer = gameState.fastMoney.answers[participant][index];
       const revealField = `${field}Revealed`;
       answer[revealField] = !answer[revealField];
+      if (answer[revealField]) {
+        io.emit("play-sound", "reveal");
+      }
       io.emit("update-game", gameState);
     },
   );
@@ -404,6 +422,7 @@ io.on("connection", (socket) => {
     stopFastMoneyTimer();
     gameState.fastMoney.active = false;
     gameState.fastMoney.visible = false;
+    gameState.fastMoney.boardVisible = false;
     gameState.fastMoney.awaitingSecondParticipant = false;
     gameState.screenState = "board";
     io.emit("update-game", gameState);
@@ -457,12 +476,14 @@ io.on("connection", (socket) => {
     stopFastMoneyTimer();
     gameState.fastMoney.active = false;
     gameState.fastMoney.visible = false;
+    gameState.fastMoney.boardVisible = false;
     gameState.fastMoney.awaitingSecondParticipant = false;
     gameState.question = selectedQuestion.question;
     gameState.answers = selectedQuestion.answers.map((answer) => ({
       text: answer.text.trim(),
       points: answer.points,
       revealed: false,
+      pointsAwarded: false,
     }));
     gameState.currentScore = 0;
     gameState.strikes = 0;
@@ -498,6 +519,7 @@ io.on("connection", (socket) => {
       gameState.answers = selectedQuestion.answers.map((answer) => ({
         ...answer,
         revealed: false,
+        pointsAwarded: false,
       }));
       gameState.currentScore = 0;
       gameState.strikes = 0;
@@ -522,8 +544,26 @@ io.on("connection", (socket) => {
     if (answer.revealed) return;
 
     answer.revealed = true;
+    answer.pointsAwarded = true;
     gameState.currentScore += answer.points;
     io.emit("play-sound", "correct");
+    io.emit("update-game", gameState);
+  });
+
+  socket.on("reveal-answer-only", (index) => {
+    if (
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= gameState.answers.length
+    )
+      return;
+
+    const answer = gameState.answers[index];
+    if (answer.revealed) return;
+
+    answer.revealed = true;
+    answer.pointsAwarded = false;
+    io.emit("play-sound", "reveal");
     io.emit("update-game", gameState);
   });
 
@@ -539,16 +579,20 @@ io.on("connection", (socket) => {
     if (!answer.revealed) return;
 
     answer.revealed = false;
-    gameState.currentScore = Math.max(
-      0,
-      gameState.currentScore - answer.points,
-    );
+    if (answer.pointsAwarded) {
+      gameState.currentScore = Math.max(
+        0,
+        gameState.currentScore - answer.points,
+      );
+      answer.pointsAwarded = false;
+    }
     io.emit("update-game", gameState);
   });
 
   socket.on("clear-answers", () => {
     gameState.answers.forEach((answer) => {
       answer.revealed = false;
+      answer.pointsAwarded = false;
     });
     gameState.currentScore = 0;
     io.emit("update-game", gameState);

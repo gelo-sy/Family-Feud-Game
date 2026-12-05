@@ -384,6 +384,7 @@ body {
 
 .host-fast-money-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -403,6 +404,15 @@ body {
 
 .host-fast-money-stop {
   background: #dc3545;
+}
+
+.host-fast-money-board-toggle {
+  background: #007bff;
+}
+
+.host-fast-money-duplicate {
+  margin-left: auto;
+  background: #6f42c1;
 }
 
 .host-fast-money-answers {
@@ -494,6 +504,20 @@ body {
   box-sizing: border-box;
   justify-content: center;
   overflow-y: auto;
+}
+
+.fast-money-timer-only {
+  gap: 8px;
+  overflow: hidden;
+}
+
+.fast-money-timer-only .fast-money-title {
+  font-size: clamp(2.5rem, 8vw, 6rem);
+}
+
+.fast-money-timer-only .fast-money-countdown {
+  font-size: clamp(10rem, 42vw, 36rem);
+  line-height: 0.9;
 }
 
 .fast-money-title {
