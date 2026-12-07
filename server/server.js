@@ -289,6 +289,10 @@ io.on("connection", (socket) => {
     io.emit("play-sound", "duplicate");
   });
 
+  socket.on("trigger-clap", () => {
+    io.emit("play-sound", "clap");
+  });
+
   socket.on("start-fast-money", () => {
     stopFastMoneyTimer();
     gameState.fastMoney = {
@@ -485,7 +489,6 @@ io.on("connection", (socket) => {
       revealed: false,
       pointsAwarded: false,
     }));
-    gameState.currentScore = 0;
     gameState.strikes = 0;
     gameState.strikesVisible = false;
     gameState.screenState = "board";
@@ -507,7 +510,6 @@ io.on("connection", (socket) => {
       gameState.currentQuestionIndex = -1;
       gameState.question = "";
       gameState.answers = [];
-      gameState.currentScore = 0;
       gameState.strikes = 0;
       gameState.strikesVisible = false;
     } else if (index === gameState.currentQuestionIndex) {
@@ -521,7 +523,6 @@ io.on("connection", (socket) => {
         revealed: false,
         pointsAwarded: false,
       }));
-      gameState.currentScore = 0;
       gameState.strikes = 0;
       gameState.strikesVisible = false;
       gameState.screenState = "board";

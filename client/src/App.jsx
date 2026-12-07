@@ -4,6 +4,7 @@ import correctAnswerSound from "./family-feud sfx/correct answer.mp3";
 import duplicateAnswerSound from "./family-feud sfx/duplicate-answer.mp3";
 import revealAnswerSound from "./family-feud sfx/reveal-answer.mp3";
 import wrongAnswerSound from "./family-feud sfx/wrong answer trimmed.mp3";
+import clapSound from "./family-feud sfx/family-feud-clap.mp3";
 import fastMoneyMusic from "./family-feud sfx/Fastmoney Music.mp3";
 import mainGameMusic from "./family-feud sfx/Main Game.mp3";
 import themeMusic from "./family-feud sfx/Thememusic.mp3";
@@ -17,6 +18,7 @@ const answerSounds = {
   duplicate: duplicateAnswerSound,
   reveal: revealAnswerSound,
   wrong: wrongAnswerSound,
+  clap: clapSound,
 };
 
 function getBackgroundTrack(state) {
@@ -24,6 +26,75 @@ function getBackgroundTrack(state) {
   if (state?.screenState === "board") return mainGameMusic;
   if (state?.screenState === "fast-money") return fastMoneyMusic;
   return null;
+}
+
+function TypewriterReveal({ text, speed = 13, onComplete }) {
+  const value = String(text ?? "");
+  const [typedLength, setTypedLength] = useState(0);
+  const [isTyping, setIsTyping] = useState(value.length > 0);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  useEffect(() => {
+    if (!value) return undefined;
+    let timer;
+    let completionTimer;
+    let currentLength = 0;
+
+    const typeNextCharacter = () => {
+      currentLength += 1;
+      setTypedLength(currentLength);
+      if (currentLength >= value.length) {
+        completionTimer = window.setTimeout(() => {
+          setIsTyping(false);
+          onCompleteRef.current?.();
+        }, 300);
+        return;
+      }
+      timer = window.setTimeout(typeNextCharacter, speed);
+    };
+
+    timer = window.setTimeout(typeNextCharacter, speed);
+
+    return () => {
+      window.clearTimeout(timer);
+      if (completionTimer) window.clearTimeout(completionTimer);
+    };
+  }, [value, speed]);
+
+  return (
+    <span className="typewriter-reveal" aria-label={value}>
+      <span aria-hidden="true">{value.slice(0, typedLength)}</span>
+      {isTyping && <span className="typewriter-cursor" aria-hidden="true" />}
+    </span>
+  );
+}
+
+function SequentialBoardTypingReveal({ answer, points }) {
+  const [answerFinished, setAnswerFinished] = useState(false);
+
+  return (
+    <>
+      <span className="answer-card-text">
+        <TypewriterReveal
+          text={answer}
+          onComplete={() => setAnswerFinished(true)}
+        />
+      </span>
+      <span className="answer-card-points">
+        {answerFinished && <TypewriterReveal text={points} speed={70} />}
+      </span>
+    </>
+  );
+}
+
+function RollReveal({ text }) {
+  const value = String(text ?? "");
+
+  return <span className="answer-roll-reveal">{value}</span>;
 }
 
 export default function App() {
@@ -38,6 +109,9 @@ export default function App() {
   });
   const [questionError, setQuestionError] = useState("");
   const [activeFastMoneyAnswer, setActiveFastMoneyAnswer] = useState(null);
+  const [questionFormCollapsed, setQuestionFormCollapsed] = useState(true);
+  const [questionSequenceCollapsed, setQuestionSequenceCollapsed] =
+    useState(true);
 
   const queryParams = new URLSearchParams(window.location.search);
   const view = queryParams.get("view") || "board";
@@ -353,8 +427,8 @@ export default function App() {
                 onClick={() => socket.emit("toggle-fast-money-board")}
               >
                 {gameState.fastMoney.boardVisible
-                    ? "Show Timer Only"
-                    : "Show Scoreboard & Answers"}
+                  ? "Show Timer Only"
+                  : "Show Scoreboard & Answers"}
               </button>
               {gameState.fastMoney.visible && (
                 <button
@@ -371,6 +445,13 @@ export default function App() {
                 onClick={() => socket.emit("trigger-duplicate-answer")}
               >
                 Duplicate Answer
+              </button>
+              <button
+                type="button"
+                className="host-fast-money-clap"
+                onClick={() => socket.emit("trigger-clap")}
+              >
+                Clap
               </button>
             </div>
             <div className="host-fast-money-answers">
@@ -502,158 +583,201 @@ export default function App() {
         ) : (
           <>
             <form className="host-question-form" onSubmit={createQuestion}>
-              <h3>Create a Question</h3>
-              <label className="host-field">
-                Question
-                <input
-                  value={questionDraft.question}
-                  onChange={(event) => {
-                    setQuestionDraft((draft) => ({
-                      ...draft,
-                      question: event.target.value,
-                    }));
-                    setQuestionError("");
-                  }}
-                  placeholder="Enter the question"
-                  required
-                />
-              </label>
-              <div className="host-answer-list">
-                {questionDraft.answers.map((answer, idx) => (
-                  <div className="host-answer-row" key={idx}>
-                    <label className="host-field">
-                      Answer {idx + 1}
-                      <input
-                        value={answer.text}
-                        onChange={(event) => {
-                          updateAnswer(idx, "text", event.target.value);
-                          setQuestionError("");
-                        }}
-                        placeholder="Answer text"
-                        required
-                      />
-                    </label>
-                    <label className="host-field host-points-field">
-                      Points
-                      <input
-                        type="number"
-                        min="0"
-                        step="1"
-                        value={answer.points}
-                        onChange={(event) => {
-                          updateAnswer(idx, "points", event.target.value);
-                          setQuestionError("");
-                        }}
-                        placeholder="0"
-                        required
-                      />
-                    </label>
-                    {questionDraft.answers.length > 1 && (
-                      <button
-                        type="button"
-                        className="host-remove-answer"
-                        aria-label={`Remove answer ${idx + 1}`}
-                        onClick={() => {
-                          setQuestionDraft((draft) => ({
-                            ...draft,
-                            answers: draft.answers.filter(
-                              (_, answerIndex) => answerIndex !== idx,
-                            ),
-                          }));
-                          setQuestionError("");
-                        }}
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-              <div className="host-question-actions">
+              <div className="host-collapsible-header">
+                <h3>Create a Question</h3>
                 <button
                   type="button"
-                  className="host-add-answer"
-                  onClick={addAnswer}
-                >
-                  Add Answer
-                </button>
-                <button type="submit" className="host-submit-question">
-                  Add to Question Sequence
-                </button>
+                  className="host-collapse-toggle"
+                  aria-label={
+                    questionFormCollapsed
+                      ? "Expand Create a Question"
+                      : "Collapse Create a Question"
+                  }
+                  aria-expanded={!questionFormCollapsed}
+                  aria-controls="create-question-content"
+                  onClick={() =>
+                    setQuestionFormCollapsed((collapsed) => !collapsed)
+                  }
+                ></button>
               </div>
-              {questionError && (
-                <p className="host-question-error" role="alert">
-                  {questionError}
-                </p>
-              )}
+              <div id="create-question-content" hidden={questionFormCollapsed}>
+                <label className="host-field">
+                  Question
+                  <input
+                    value={questionDraft.question}
+                    onChange={(event) => {
+                      setQuestionDraft((draft) => ({
+                        ...draft,
+                        question: event.target.value,
+                      }));
+                      setQuestionError("");
+                    }}
+                    placeholder="Enter the question"
+                    required
+                  />
+                </label>
+                <div className="host-answer-list">
+                  {questionDraft.answers.map((answer, idx) => (
+                    <div className="host-answer-row" key={idx}>
+                      <label className="host-field">
+                        Answer {idx + 1}
+                        <input
+                          value={answer.text}
+                          onChange={(event) => {
+                            updateAnswer(idx, "text", event.target.value);
+                            setQuestionError("");
+                          }}
+                          placeholder="Answer text"
+                          required
+                        />
+                      </label>
+                      <label className="host-field host-points-field">
+                        Points
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          value={answer.points}
+                          onChange={(event) => {
+                            updateAnswer(idx, "points", event.target.value);
+                            setQuestionError("");
+                          }}
+                          placeholder="0"
+                          required
+                        />
+                      </label>
+                      {questionDraft.answers.length > 1 && (
+                        <button
+                          type="button"
+                          className="host-remove-answer"
+                          aria-label={`Remove answer ${idx + 1}`}
+                          onClick={() => {
+                            setQuestionDraft((draft) => ({
+                              ...draft,
+                              answers: draft.answers.filter(
+                                (_, answerIndex) => answerIndex !== idx,
+                              ),
+                            }));
+                            setQuestionError("");
+                          }}
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div className="host-question-actions">
+                  <button
+                    type="button"
+                    className="host-add-answer"
+                    onClick={addAnswer}
+                  >
+                    Add Answer
+                  </button>
+                  <button type="submit" className="host-submit-question">
+                    Add to Question Sequence
+                  </button>
+                </div>
+                {questionError && (
+                  <p className="host-question-error" role="alert">
+                    {questionError}
+                  </p>
+                )}
+              </div>
             </form>
 
             <section className="host-question-sequence">
-              <h3>Question Sequence</h3>
-              <p>
-                {gameState.questions.length} question
-                {gameState.questions.length === 1 ? "" : "s"} in order
-              </p>
-              <div className="host-sequence-navigation">
+              <div className="host-collapsible-header">
+                <div>
+                  <h3>Question Sequence</h3>
+                  <p>
+                    {gameState.questions.length} question
+                    {gameState.questions.length === 1 ? "" : "s"} in order
+                  </p>
+                </div>
                 <button
                   type="button"
-                  disabled={gameState.currentQuestionIndex <= 0}
+                  className="host-collapse-toggle"
+                  aria-label={
+                    questionSequenceCollapsed
+                      ? "Expand Question Sequence"
+                      : "Collapse Question Sequence"
+                  }
+                  aria-expanded={!questionSequenceCollapsed}
+                  aria-controls="question-sequence-content"
                   onClick={() =>
-                    socket.emit(
-                      "show-question",
-                      gameState.currentQuestionIndex - 1,
-                    )
+                    setQuestionSequenceCollapsed((collapsed) => !collapsed)
                   }
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  disabled={
-                    gameState.currentQuestionIndex >=
-                    gameState.questions.length - 1
-                  }
-                  onClick={() =>
-                    socket.emit(
-                      "show-question",
-                      gameState.currentQuestionIndex + 1,
-                    )
-                  }
-                >
-                  Next Question
-                </button>
+                ></button>
               </div>
-              <ol className="host-sequence-list">
-                {gameState.questions.map((item, idx) => (
-                  <li
-                    className={
-                      idx === gameState.currentQuestionIndex ? "is-current" : ""
+              <div
+                id="question-sequence-content"
+                hidden={questionSequenceCollapsed}
+              >
+                <div className="host-sequence-navigation">
+                  <button
+                    type="button"
+                    disabled={gameState.currentQuestionIndex <= 0}
+                    onClick={() =>
+                      socket.emit(
+                        "show-question",
+                        gameState.currentQuestionIndex - 1,
+                      )
                     }
-                    key={`${idx}-${item.question}`}
                   >
-                    <span>{item.question}</span>
-                    <div className="host-sequence-item-actions">
-                      <button
-                        type="button"
-                        disabled={idx === gameState.currentQuestionIndex}
-                        onClick={() => socket.emit("show-question", idx)}
-                      >
-                        {idx === gameState.currentQuestionIndex
-                          ? "Showing"
-                          : "Display"}
-                      </button>
-                      <button
-                        type="button"
-                        className="host-delete-question"
-                        aria-label={`Delete question ${idx + 1}`}
-                        onClick={() => socket.emit("delete-question", idx)}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      gameState.currentQuestionIndex >=
+                      gameState.questions.length - 1
+                    }
+                    onClick={() =>
+                      socket.emit(
+                        "show-question",
+                        gameState.currentQuestionIndex + 1,
+                      )
+                    }
+                  >
+                    Next Question
+                  </button>
+                </div>
+                <ol className="host-sequence-list">
+                  {gameState.questions.map((item, idx) => (
+                    <li
+                      className={
+                        idx === gameState.currentQuestionIndex
+                          ? "is-current"
+                          : ""
+                      }
+                      key={`${idx}-${item.question}`}
+                    >
+                      <span>{item.question}</span>
+                      <div className="host-sequence-item-actions">
+                        <button
+                          type="button"
+                          disabled={idx === gameState.currentQuestionIndex}
+                          onClick={() => socket.emit("show-question", idx)}
+                        >
+                          {idx === gameState.currentQuestionIndex
+                            ? "Showing"
+                            : "Display"}
+                        </button>
+                        <button
+                          type="button"
+                          className="host-delete-question"
+                          aria-label={`Delete question ${idx + 1}`}
+                          onClick={() => socket.emit("delete-question", idx)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </section>
 
             <h4>Question: {gameState.question || "No question selected"}</h4>
@@ -678,7 +802,7 @@ export default function App() {
                   borderRadius: "6px",
                 }}
               >
-                Clear Answers
+                Clear Answers & Points
               </button>
             </div>
             {gameState.answers.map((ans, idx) => (
@@ -783,43 +907,58 @@ export default function App() {
           gameState.fastMoney.boardVisible ? "" : "fast-money-timer-only"
         }`}
       >
-          <h1 className="fast-money-title">FAST MONEY</h1>
-          {gameState.fastMoney.boardVisible ? (
-            <>
-              <div
-                className="top-score-box fast-money-total-score"
-                aria-label={`Total points: ${fastMoneyTotal}`}
-              >
-                {fastMoneyTotal}
-              </div>
-              <div className="answers-grid fast-money-answer-grid">
-                {gameState.fastMoney.answers.flatMap((answers, participant) =>
-                  answers.map((answer, idx) => (
-                    <div
-                      className="answer-card fast-money-survey-card"
-                      key={`${participant}-${idx}`}
-                    >
-                      <span className="answer-card-text">
-                        {answer.answerRevealed ? answer.text : ""}
-                      </span>
-                      <span className="answer-card-points">
-                        {answer.pointsRevealed ? answer.points : ""}
-                      </span>
-                    </div>
-                  )),
-                )}
-              </div>
-            </>
-          ) : (
+        <h1 className="fast-money-title">FAST MONEY</h1>
+        {gameState.fastMoney.boardVisible ? (
+          <>
             <div
-              className={`fast-money-countdown ${
-                gameState.fastMoney.remaining <= 5 ? "is-urgent" : ""
-              }`}
-              aria-label={`${gameState.fastMoney.remaining} seconds remaining`}
+              className="top-score-box fast-money-total-score"
+              aria-label={`Total points: ${fastMoneyTotal}`}
             >
-              {gameState.fastMoney.remaining}
+              {fastMoneyTotal}
             </div>
-          )}
+            <div className="answers-grid fast-money-answer-grid">
+              {gameState.fastMoney.answers.flatMap((answers, participant) =>
+                answers.map((answer, idx) => (
+                  <div
+                    className="answer-card fast-money-survey-card"
+                    key={`${participant}-${idx}`}
+                  >
+                    <span className="answer-card-text">
+                      {answer.answerRevealed ? (
+                        <TypewriterReveal
+                          key={`answer-${participant}-${idx}-${answer.text}`}
+                          text={answer.text}
+                        />
+                      ) : (
+                        ""
+                      )}
+                    </span>
+                    <span className="answer-card-points">
+                      {answer.pointsRevealed ? (
+                        <TypewriterReveal
+                          key={`points-${participant}-${idx}-${answer.points}`}
+                          text={answer.points}
+                          speed={70}
+                        />
+                      ) : (
+                        ""
+                      )}
+                    </span>
+                  </div>
+                )),
+              )}
+            </div>
+          </>
+        ) : (
+          <div
+            className={`fast-money-countdown ${
+              gameState.fastMoney.remaining <= 5 ? "is-urgent" : ""
+            }`}
+            aria-label={`${gameState.fastMoney.remaining} seconds remaining`}
+          >
+            {gameState.fastMoney.remaining}
+          </div>
+        )}
       </div>
     );
   }
@@ -868,10 +1007,28 @@ export default function App() {
                 }`}
               >
                 {ans?.revealed ? (
-                  <>
-                    <span className="answer-card-text">{ans.text}</span>
-                    <span className="answer-card-points">{ans.points}</span>
-                  </>
+                  ans.pointsAwarded ? (
+                    <>
+                      <span className="answer-card-text">
+                        <RollReveal
+                          key={`answer-${idx}-${ans.text}`}
+                          text={ans.text}
+                        />
+                      </span>
+                      <span className="answer-card-points">
+                        <RollReveal
+                          key={`points-${idx}-${ans.points}`}
+                          text={ans.points}
+                        />
+                      </span>
+                    </>
+                  ) : (
+                    <SequentialBoardTypingReveal
+                      key={`typing-${idx}-${ans.text}-${ans.points}`}
+                      answer={ans.text}
+                      points={ans.points}
+                    />
+                  )
                 ) : (
                   <span className="answer-card-text answer-card-number">
                     {ans ? idx + 1 : ""}
