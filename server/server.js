@@ -628,6 +628,7 @@ io.on("connection", (socket) => {
   });
 });
 
-server.listen(3001, "0.0.0.0", () => {
-  console.log(`🚀 Game Server running on port 3001`);
+const port = process.env.PORT || 3001;
+server.listen(port, "0.0.0.0", () => {
+  console.log(`Game Server running on port ${port}`);
 });

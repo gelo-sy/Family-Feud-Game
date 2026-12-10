@@ -11,7 +11,9 @@ import themeMusic from "./family-feud sfx/Thememusic.mp3";
 import jortizLogo from "./assets/jortiz-logo.png";
 import "./App.css";
 
-const SOCKET_SERVER_URL = "http://localhost:3001";
+const SOCKET_SERVER_URL =
+  import.meta.env.VITE_SOCKET_URL || "http://localhost:3001";
+
 const socket = io(SOCKET_SERVER_URL);
 const answerSounds = {
   correct: correctAnswerSound,
