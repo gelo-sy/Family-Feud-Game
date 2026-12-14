@@ -247,6 +247,9 @@ function runFastMoneyTimer() {
       0,
       gameState.fastMoney.remaining - 1,
     );
+    if (gameState.fastMoney.remaining === 10) {
+      io.emit("play-sound", "fast-money-countdown");
+    }
     if (gameState.fastMoney.remaining === 0) {
       gameState.fastMoney.active = false;
       stopFastMoneyTimer();

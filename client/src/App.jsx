@@ -5,6 +5,7 @@ import duplicateAnswerSound from "./family-feud sfx/duplicate-answer.mp3";
 import revealAnswerSound from "./family-feud sfx/reveal-answer.mp3";
 import wrongAnswerSound from "./family-feud sfx/wrong answer trimmed.mp3";
 import clapSound from "./family-feud sfx/family-feud-clap.mp3";
+import tenSecondCountdownSound from "./family-feud sfx/10-second-countdown.mp3";
 import fastMoneyMusic from "./family-feud sfx/Fastmoney Music.mp3";
 import mainGameMusic from "./family-feud sfx/Main Game.mp3";
 import themeMusic from "./family-feud sfx/Thememusic.mp3";
@@ -21,6 +22,7 @@ const answerSounds = {
   reveal: revealAnswerSound,
   wrong: wrongAnswerSound,
   clap: clapSound,
+  "fast-money-countdown": tenSecondCountdownSound,
 };
 
 function getBackgroundTrack(state) {
