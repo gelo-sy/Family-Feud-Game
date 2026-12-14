@@ -255,7 +255,6 @@ function runFastMoneyTimer() {
       stopFastMoneyTimer();
       if (gameState.fastMoney.currentParticipant === 0) {
         gameState.fastMoney.currentParticipant = 1;
-        gameState.fastMoney.remaining = 25;
         gameState.fastMoney.awaitingSecondParticipant = true;
       }
     }
