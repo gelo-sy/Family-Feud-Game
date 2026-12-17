@@ -792,22 +792,55 @@ export default function App() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                gap: "12px",
+                flexWrap: "wrap",
               }}
             >
               <h3>Reveal Answers:</h3>
-              <button
-                type="button"
-                onClick={() => socket.emit("clear-answers")}
-                style={{
-                  padding: "8px 12px",
-                  background: "#6c757d",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "6px",
-                }}
-              >
-                Clear Answers & Points
-              </button>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                {[1, 2, 3].map((multiplier) => (
+                  <button
+                    type="button"
+                    key={multiplier}
+                    onClick={() =>
+                      socket.emit("set-point-multiplier", multiplier)
+                    }
+                    style={{
+                      padding: "8px 12px",
+                      background:
+                        gameState.pointMultiplier === multiplier
+                          ? "#ffc107"
+                          : "#495057",
+                      color:
+                        gameState.pointMultiplier === multiplier
+                          ? "#000"
+                          : "#fff",
+                      border: "none",
+                      borderRadius: "6px",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    {multiplier === 1
+                      ? "Normal"
+                      : multiplier === 2
+                        ? "Double Points"
+                        : "Triple Points"}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => socket.emit("clear-answers")}
+                  style={{
+                    padding: "8px 12px",
+                    background: "#6c757d",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "6px",
+                  }}
+                >
+                  Clear Answers & Points
+                </button>
+              </div>
             </div>
             {gameState.answers.map((ans, idx) => (
               <div
@@ -836,7 +869,10 @@ export default function App() {
                   }}
                 >
                   {ans.revealed ? "Hide" : "Reveal"} {idx + 1}. {ans.text} (
-                  {ans.points} pts) {ans.revealed ? "✅" : ""}
+                  {ans.pointsAwarded
+                    ? ans.awardedPoints
+                    : ans.points * (gameState.pointMultiplier || 1)}{" "}
+                  pts) {ans.revealed ? "✅" : ""}
                 </button>
                 <button
                   type="button"
@@ -1021,8 +1057,8 @@ export default function App() {
                       </span>
                       <span className="answer-card-points">
                         <RollReveal
-                          key={`points-${idx}-${ans.points}`}
-                          text={ans.points}
+                          key={`points-${idx}-${ans.awardedPoints || ans.points}`}
+                          text={ans.awardedPoints || ans.points}
                         />
                       </span>
                     </>
@@ -1030,7 +1066,7 @@ export default function App() {
                     <SequentialBoardTypingReveal
                       key={`typing-${idx}-${ans.text}-${ans.points}`}
                       answer={ans.text}
-                      points={ans.points}
+                      points={ans.points * (gameState.pointMultiplier || 1)}
                     />
                   )
                 ) : (

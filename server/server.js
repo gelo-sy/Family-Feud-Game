@@ -107,7 +107,6 @@ const initialQuestion = {
     { text: "STRAWBERRY", points: 15 },
     { text: "MINT CHIP", points: 9 },
     { text: "COOKIE DOUGH", points: 7 },
-    { text: "BUTTER PECAN", points: 5 },
   ],
 };
 
@@ -119,20 +118,7 @@ const questionSequence = [
       { text: "BRUSH TEETH", points: 34 },
       { text: "SET ALARM", points: 22 },
       { text: "READ", points: 17 },
-      { text: "WASH FACE", points: 13 },
       { text: "CHECK PHONE", points: 9 },
-      { text: "LOCK DOORS", points: 5 },
-    ],
-  },
-  {
-    question: "Name a popular pizza topping",
-    answers: [
-      { text: "PEPPERONI", points: 38 },
-      { text: "CHEESE", points: 24 },
-      { text: "MUSHROOMS", points: 13 },
-      { text: "SAUSAGE", points: 11 },
-      { text: "ONIONS", points: 8 },
-      { text: "OLIVES", points: 6 },
     ],
   },
   {
@@ -144,6 +130,7 @@ const questionSequence = [
       { text: "UMBRELLA", points: 12 },
       { text: "SNACKS", points: 9 },
       { text: "SUNGLASSES", points: 6 },
+      { text: "BEACH BALL", points: 4 },
     ],
   },
   {
@@ -154,7 +141,6 @@ const questionSequence = [
       { text: "FISH", points: 10 },
       { text: "BIRD", points: 7 },
       { text: "HAMSTER", points: 5 },
-      { text: "RABBIT", points: 3 },
     ],
   },
   {
@@ -166,6 +152,8 @@ const questionSequence = [
       { text: "TEA", points: 10 },
       { text: "MILK", points: 6 },
       { text: "SMOOTHIE", points: 4 },
+      { text: "HOT CHOCOLATE", points: 3 },
+      { text: "ENERGY DRINK", points: 2 },
     ],
   },
   {
@@ -174,9 +162,7 @@ const questionSequence = [
       { text: "BOOKS", points: 30 },
       { text: "PENCILS", points: 24 },
       { text: "NOTEBOOK", points: 19 },
-      { text: "LUNCH", points: 12 },
       { text: "WATER BOTTLE", points: 9 },
-      { text: "PHONE", points: 6 },
     ],
   },
   {
@@ -188,6 +174,7 @@ const questionSequence = [
       { text: "COULD NOT FIND KEYS", points: 10 },
       { text: "BAD WEATHER", points: 8 },
       { text: "WRONG TIME", points: 6 },
+      { text: "PHONE RAN OUT OF BATTERY", points: 4 },
     ],
   },
   {
@@ -198,7 +185,6 @@ const questionSequence = [
       { text: "SING", points: 18 },
       { text: "DANCE", points: 12 },
       { text: "PLAY GAMES", points: 9 },
-      { text: "TAKE PHOTOS", points: 5 },
     ],
   },
   {
@@ -210,6 +196,128 @@ const questionSequence = [
       { text: "MUSIC", points: 13 },
       { text: "PILLOW", points: 9 },
       { text: "MAP", points: 7 },
+      { text: "CAMERA", points: 5 },
+      { text: "JACKET", points: 4 },
+    ],
+  },
+  {
+    question: "Name a place people go to relax",
+    answers: [
+      { text: "BEACH", points: 31 },
+      { text: "HOME", points: 24 },
+      { text: "SPA", points: 17 },
+      { text: "PARK", points: 13 },
+    ],
+  },
+  {
+    question: "Name something people use in the kitchen",
+    answers: [
+      { text: "POTS AND PANS", points: 29 },
+      { text: "KNIFE", points: 24 },
+      { text: "MIXING BOWL", points: 16 },
+      { text: "SPATULA", points: 13 },
+      { text: "CUTTING BOARD", points: 10 },
+      { text: "BLENDER", points: 8 },
+    ],
+  },
+  {
+    question: "Name a sport people play outside",
+    answers: [
+      { text: "SOCCER", points: 33 },
+      { text: "BASKETBALL", points: 25 },
+      { text: "BASEBALL", points: 18 },
+      { text: "FOOTBALL", points: 12 },
+      { text: "TENNIS", points: 7 },
+    ],
+  },
+  {
+    question: "Name something you might buy at a supermarket",
+    answers: [
+      { text: "FRUIT", points: 28 },
+      { text: "VEGETABLES", points: 23 },
+      { text: "BREAD", points: 18 },
+      { text: "MILK", points: 14 },
+      { text: "MEAT", points: 10 },
+      { text: "SNACKS", points: 7 },
+      { text: "CEREAL", points: 5 },
+    ],
+  },
+  {
+    question: "Name something people do after work",
+    answers: [
+      { text: "EAT DINNER", points: 30 },
+      { text: "WATCH TV", points: 23 },
+      { text: "EXERCISE", points: 17 },
+      { text: "COOK", points: 12 },
+    ],
+  },
+  {
+    question: "Name a type of weather",
+    answers: [
+      { text: "SUNNY", points: 32 },
+      { text: "RAINY", points: 26 },
+      { text: "CLOUDY", points: 17 },
+      { text: "SNOWY", points: 12 },
+      { text: "WINDY", points: 8 },
+      { text: "STORMY", points: 5 },
+      { text: "FOGGY", points: 4 },
+      { text: "HAIL", points: 3 },
+    ],
+  },
+  {
+    question: "Name something people keep in a bathroom",
+    answers: [
+      { text: "TOOTHBRUSH", points: 27 },
+      { text: "TOWELS", points: 24 },
+      { text: "SOAP", points: 21 },
+      { text: "SHAMPOO", points: 14 },
+      { text: "TOILET PAPER", points: 9 },
+    ],
+  },
+  {
+    question: "Name a holiday people celebrate",
+    answers: [
+      { text: "CHRISTMAS", points: 36 },
+      { text: "THANKSGIVING", points: 21 },
+      { text: "HALLOWEEN", points: 17 },
+      { text: "NEW YEAR'S", points: 12 },
+      { text: "INDEPENDENCE DAY", points: 8 },
+      { text: "EASTER", points: 6 },
+      { text: "VALENTINE'S DAY", points: 4 },
+    ],
+  },
+  {
+    question: "Name something you might find at a playground",
+    answers: [
+      { text: "SWING", points: 31 },
+      { text: "SLIDE", points: 27 },
+      { text: "MONKEY BARS", points: 16 },
+      { text: "SEESAW", points: 12 },
+      { text: "SAND", points: 8 },
+      { text: "BENCH", points: 6 },
+    ],
+  },
+  {
+    question: "Name a subject taught in school",
+    answers: [
+      { text: "MATH", points: 34 },
+      { text: "ENGLISH", points: 24 },
+      { text: "SCIENCE", points: 20 },
+      { text: "HISTORY", points: 11 },
+      { text: "ART", points: 7 },
+    ],
+  },
+  {
+    question: "Name something you might see at a fair",
+    answers: [
+      { text: "RIDES", points: 30 },
+      { text: "FOOD", points: 25 },
+      { text: "GAMES", points: 19 },
+      { text: "ANIMALS", points: 12 },
+      { text: "CLOWNS", points: 8 },
+      { text: "FERRIS WHEEL", points: 6 },
+      { text: "TICKET", points: 4 },
+      { text: "PETTING ZOO", points: 3 },
     ],
   },
 ];
@@ -225,6 +333,7 @@ let gameState = {
     pointsAwarded: false,
   })),
   currentScore: 0,
+  pointMultiplier: 1,
   team1Score: 0,
   team2Score: 0,
   strikes: 0,
@@ -268,6 +377,7 @@ io.on("connection", (socket) => {
   socket.on("set-screen", (screenName) => {
     if (!["intro", "board", "fast-money"].includes(screenName)) return;
     if (screenName === "fast-money") {
+      gameState.pointMultiplier = 1;
       gameState.fastMoney.visible = true;
       gameState.fastMoney.boardVisible = false;
     } else {
@@ -297,6 +407,7 @@ io.on("connection", (socket) => {
 
   socket.on("start-fast-money", () => {
     stopFastMoneyTimer();
+    gameState.pointMultiplier = 1;
     gameState.fastMoney = {
       active: true,
       visible: true,
@@ -426,6 +537,7 @@ io.on("connection", (socket) => {
 
   socket.on("end-fast-money", () => {
     stopFastMoneyTimer();
+    gameState.pointMultiplier = 1;
     gameState.fastMoney.active = false;
     gameState.fastMoney.visible = false;
     gameState.fastMoney.boardVisible = false;
@@ -485,15 +597,18 @@ io.on("connection", (socket) => {
     gameState.fastMoney.boardVisible = false;
     gameState.fastMoney.awaitingSecondParticipant = false;
     gameState.question = selectedQuestion.question;
+    gameState.pointMultiplier = 1;
     gameState.answers = selectedQuestion.answers.map((answer) => ({
       text: answer.text.trim(),
       points: answer.points,
+      awardedPoints: 0,
       revealed: false,
       pointsAwarded: false,
     }));
     gameState.strikes = 0;
     gameState.strikesVisible = false;
     gameState.screenState = "board";
+    gameState.pointMultiplier = 1;
     io.emit("update-game", gameState);
   });
 
@@ -514,6 +629,7 @@ io.on("connection", (socket) => {
       gameState.answers = [];
       gameState.strikes = 0;
       gameState.strikesVisible = false;
+      gameState.pointMultiplier = 1;
     } else if (index === gameState.currentQuestionIndex) {
       clearStrikeTimers();
       const nextIndex = Math.min(index, gameState.questions.length - 1);
@@ -522,12 +638,14 @@ io.on("connection", (socket) => {
       gameState.question = selectedQuestion.question;
       gameState.answers = selectedQuestion.answers.map((answer) => ({
         ...answer,
+        awardedPoints: 0,
         revealed: false,
         pointsAwarded: false,
       }));
       gameState.strikes = 0;
       gameState.strikesVisible = false;
       gameState.screenState = "board";
+      gameState.pointMultiplier = 1;
     } else if (index < gameState.currentQuestionIndex) {
       gameState.currentQuestionIndex -= 1;
     }
@@ -535,7 +653,15 @@ io.on("connection", (socket) => {
     io.emit("update-game", gameState);
   });
 
+  socket.on("set-point-multiplier", (multiplier) => {
+    if (gameState.screenState !== "board") return;
+    if (![1, 2, 3].includes(multiplier)) return;
+    gameState.pointMultiplier = multiplier;
+    io.emit("update-game", gameState);
+  });
+
   socket.on("reveal-answer", (index) => {
+    if (gameState.screenState !== "board") return;
     if (
       !Number.isInteger(index) ||
       index < 0 ||
@@ -548,12 +674,14 @@ io.on("connection", (socket) => {
 
     answer.revealed = true;
     answer.pointsAwarded = true;
-    gameState.currentScore += answer.points;
+    answer.awardedPoints = answer.points * gameState.pointMultiplier;
+    gameState.currentScore += answer.awardedPoints;
     io.emit("play-sound", "correct");
     io.emit("update-game", gameState);
   });
 
   socket.on("reveal-answer-only", (index) => {
+    if (gameState.screenState !== "board") return;
     if (
       !Number.isInteger(index) ||
       index < 0 ||
@@ -566,11 +694,13 @@ io.on("connection", (socket) => {
 
     answer.revealed = true;
     answer.pointsAwarded = false;
+    answer.awardedPoints = 0;
     io.emit("play-sound", "reveal");
     io.emit("update-game", gameState);
   });
 
   socket.on("hide-answer", (index) => {
+    if (gameState.screenState !== "board") return;
     if (
       !Number.isInteger(index) ||
       index < 0 ||
@@ -585,19 +715,23 @@ io.on("connection", (socket) => {
     if (answer.pointsAwarded) {
       gameState.currentScore = Math.max(
         0,
-        gameState.currentScore - answer.points,
+        gameState.currentScore - (answer.awardedPoints || answer.points),
       );
       answer.pointsAwarded = false;
+      answer.awardedPoints = 0;
     }
     io.emit("update-game", gameState);
   });
 
   socket.on("clear-answers", () => {
+    if (gameState.screenState !== "board") return;
     gameState.answers.forEach((answer) => {
       answer.revealed = false;
       answer.pointsAwarded = false;
+      answer.awardedPoints = 0;
     });
     gameState.currentScore = 0;
+    gameState.pointMultiplier = 1;
     io.emit("update-game", gameState);
   });
 
@@ -626,6 +760,7 @@ io.on("connection", (socket) => {
     if (team === 1) gameState.team1Score += gameState.currentScore;
     if (team === 2) gameState.team2Score += gameState.currentScore;
     gameState.currentScore = 0;
+    gameState.pointMultiplier = 1;
     io.emit("update-game", gameState);
   });
 });
